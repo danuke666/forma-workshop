@@ -1,6 +1,6 @@
 // В открытом коде хранятся только публичные параметры трекеров.
 const trackers = {
-  yandex: 0,
+  yandex: 115109254,
   matomoBase: '',
   matomoSite: 0,
   webMetrics: ''
@@ -26,7 +26,7 @@ function enableAnalytics() {
     window.ym = window.ym || function(){ (ym.a = ym.a || []).push(arguments) }
     ym.l = Date.now()
     ym(trackers.yandex,'init',{defer:true,clickmap:false,webvisor:false})
-    loadTracker('https://mc.yandex.ru/metrika/tag.js')
+    loadTracker('https://mc.yandex.ru/metrika/tag.js?id='+trackers.yandex)
   }
   if (trackers.matomoBase && trackers.matomoSite) {
     const base = trackers.matomoBase.replace(/\/+$/,'')+'/'
