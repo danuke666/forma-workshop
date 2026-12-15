@@ -13,15 +13,36 @@ function loadTracker(url, attrs={}) {
   script.async = true
   script.src = url
   for (const [k,v] of Object.entries(attrs)) script.setAttribute(k,v)
-  script.onerror = () => {
-    document.getElementById('status').textContent =
-      'Не удалось загрузить трекер ' + new URL(url).hostname
+  const host = new URL(url).hostname
+  const label = host === 'mc.yandex.ru' ? 'Яндекс Метрика' :
+    host === 'cdn.matomo.cloud' ? 'Matomo' : 'WebMetrics'
+  const line = document.createElement('li')
+  document.querySelector('#trackerInfo').append(line)
+  line.textContent = label + ' — загрузка…'
+  script.onerror = () => { line.textContent = label + ' — ошибка загрузки' }
+  script.onload = () => {
+    line.textContent = label + ' — скрипт загружен'
   }
   document.head.append(script)
 }
 function enableAnalytics() {
   if (enabled || !configActive) return
   enabled = true
+  if ('PerformanceObserver' in window) {
+    const seen = new Map()
+    const observer = new PerformanceObserver(batch => {
+      for (const entry of batch.getEntries()) {
+        const u = new URL(entry.name)
+        if (!['mc.yandex.ru','app.web-metrics.ru','forma-danuke666.matomo.cloud'].includes(u.hostname)) continue
+        if (entry.initiatorType === 'script') continue
+        const destination = u.hostname + u.pathname.replace(/\/watch\/.*/, '/watch')
+        seen.set(destination,(seen.get(destination)||0)+1)
+      }
+      document.querySelector('#requests').textContent =
+        Array.from(seen, ([url,n]) => url+' × '+n).join(' · ')
+    })
+    observer.observe({entryTypes:['resource']})
+  }
   if (trackers.yandex) {
     window.ym = window.ym || function(){ (ym.a = ym.a || []).push(arguments) }
     ym.l = Date.now()

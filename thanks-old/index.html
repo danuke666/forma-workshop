@@ -18,13 +18,13 @@ summary{cursor:pointer;color:#285d4f;font-weight:bold}footer{margin-top:30px;bor
 <details><summary>Проверить события визита</summary><aside><header><b>Локальный журнал визита</b><span id="path"></span></header>
 <p id="stats"></p><table><thead><tr><th>№</th><th>Действие</th><th>Путь</th><th>Цель 1</th><th>Цель 2</th></tr></thead><tbody id="log"></tbody></table>
 <p><small id="status">Локальная проверка. Внешние счётчики отключены.</small></p>
-<button onclick="location.href=base">Новый визит</button></aside></details>
+<ul id="trackerInfo"></ul><p><small id="requests" style="overflow-wrap:anywhere"></small></p><button onclick="location.href=base">Новый визит</button></aside></details>
 <footer><p>На занятии</p><section>
 <article><b>01 · Форма</b><p>Подготовим глину и научимся центрировать её на круге.</p></article>
 <article><b>02 · Детали</b><p>Вытянем стенки чашки, выровняем край и добавим ручку.</p></article>
 <article><b>03 · Цвет</b><p>Выберем покрытие и обсудим, как меняется глазурь в печи.</p></article>
 </section></footer>
-<script src="../analytics.js?v=115109254-3"></script>
+<script src="../analytics.js?v=115109254-4"></script>
 <script>
 const base = location.pathname.replace(/index\.html$/,'').replace(/thanks(?:-old)?\/?$/,'')
 const localPath = () => '/' + location.pathname.slice(base.length).replace(/index\.html$/,'')
