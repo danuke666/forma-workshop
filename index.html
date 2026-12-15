@@ -26,8 +26,8 @@ summary{cursor:pointer;color:#285d4f;font-weight:bold}footer{margin-top:30px;bor
 </section></footer>
 <script src="analytics.js"></script>
 <script>
-const base = location.pathname.replace(/(?:thanks(?:-old)?\/?|index\.html)$/,'')
-const localPath = () => '/' + location.pathname.slice(base.length)
+const base = location.pathname.replace(/index\.html$/,'').replace(/thanks(?:-old)?\/?$/,'')
+const localPath = () => '/' + location.pathname.slice(base.length).replace(/index\.html$/,'')
 const consent = document.getElementById('consent')
 const statusText = document.getElementById('status')
 consent.hidden = !configActive
@@ -58,10 +58,10 @@ function record(action){
 function go(path){history.pushState(null,'',base+path.slice(1));render()}
 function render(){
  let path=localPath()
- document.title = path.startsWith("/thanks") ? (path==="/thanks-old" ? "Архив" : "Подтверждение записи") : "Форма · мастерская"
+ document.title = path.startsWith("/thanks") ? (/^\/thanks-old\/?$/.test(path) ? "Архив" : "Подтверждение записи") : "Форма · мастерская"
  page.innerHTML=/^\/thanks\/?$/.test(path)?
  '<b>Подтверждение · /thanks</b><h1>Заявка принята</h1><p>Учебный сценарий завершён. Бронирование не создаётся.</p><button onclick="go(\'/\')">На главную</button>':
- path==='/thanks-old'?'<h1>Архив занятий</h1><button id="info" onclick="record(\'Архив\')">Подробнее</button>':
+ /^\/thanks-old\/?$/.test(path)?'<h1>Архив занятий</h1><button id="info" onclick="record(\'Архив\')">Подробнее</button>':
  '<b>Мастер-класс　/　90 минут</b><h1>Первая чашка<br>на гончарном круге</h1><p>Глина, инструменты и обжиг включены в занятие.</p><nav><select aria-label="Время"><option>11:00</option><option>16:00</option></select><button class="primary" id="cta">Записаться</button><button id="send" hidden>Подтвердить</button></nav>'
  const cta=document.querySelector('#cta')
  if(cta)cta.onclick=()=>{record('training_cta_click');slot=page.querySelector('select').value;send.hidden=false;send.textContent='Подтвердить на '+slot;send.onclick=()=>go('/thanks/')}
