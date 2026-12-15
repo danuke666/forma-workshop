@@ -3,7 +3,7 @@ const trackers = {
   yandex: 115109254,
   matomoBase: '',
   matomoSite: 0,
-  webMetrics: ''
+  webMetrics: 'dcabd80b-4d0e-4d4e-9093-fc202d07abcc'
 }
 const configActive = Boolean(trackers.yandex || trackers.webMetrics ||
   (trackers.matomoBase && trackers.matomoSite))
@@ -36,7 +36,7 @@ function enableAnalytics() {
     loadTracker(base+'matomo.js')
   }
   if (trackers.webMetrics) {
-    loadTracker('https://app.web-metrics.ru/script.js',
+    loadTracker('https://app.web-metrics.ru/em.js',
       {'data-website-id':trackers.webMetrics})
   }
   track('Просмотр')
