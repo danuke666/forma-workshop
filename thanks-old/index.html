@@ -1,0 +1,72 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Форма · мастерская</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f2eb;color:#213e37;margin:auto;max-width:1080px;padding:25px;font:18px/1.45 Arial}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:15px}header{border-bottom:1px solid #bdc3b9;padding-bottom:16px}strong{font: bold 32px Georgia}main{padding:30px 0}article{flex:1}h1{font:50px/1.1 Georgia;margin:15px 0}small{font-size:15px}button,select{border:1px solid #bcc7bf;background:white;padding:13px;border-radius:8px;font:inherit;color:inherit;cursor:pointer}button.primary{color:white;background:#185746;border:none}aside{background:white;border-radius:16px;padding:20px}b{color:#9e4527}table{width:100%;text-align:left;border-collapse:collapse;font-size:16px}td,th{padding:8px;border-top:1px solid #ddd}svg{width:34%;border-radius:16px}nav{justify-content:flex-start;flex-wrap:wrap}#path{font:16px Consolas;overflow-wrap:anywhere} @media(max-width:670px){svg{display:none}h1{font-size:32px}aside{overflow:auto}}
+summary{cursor:pointer;color:#285d4f;font-weight:bold}footer{margin-top:30px;border-top:1px solid #bdc3b9}footer>p{font:30px Georgia}footer article{background:#fbfaf7;padding:18px;border-radius:12px}footer section{align-items:stretch} @media(max-width:700px){footer section{display:block}footer article{margin-bottom:10px}header{flex-wrap:wrap}}
+</style>
+<header><strong>Форма / керамика</strong><small>Учебная мастерская · Демо без реальной брони</small></header>
+<main><section><article id="page"></article>
+<svg viewBox="0 0 360 260" role="img" aria-label="Керамическая ваза">
+<rect width="360" height="260" fill="#eadaca"/><circle cx="250" cy="90" r="68" fill="#fdf1cf"/>
+<ellipse cx="187" cy="232" rx="118" ry="12" fill="#ac7858" opacity=".3"/>
+<path d="M142 43H218Q194 85 245 116Q300 157 226 229H134Q60 157 115 116Q166 85 142 43" fill="#b95632"/>
+<ellipse cx="180" cy="43" rx="38" ry="7" fill="#61311f"/>
+<path d="M95 151Q180 185 265 151M100 178Q180 210 260 178" stroke="#fff1d2" stroke-width="8" fill="none"/></svg></section></main>
+<aside id="consent" hidden>
+<p>Разрешить аналитику посещений и кликов? Подключённые сервисы могут получить адрес страницы, сведения о браузере и идентификаторы визита. Выбор действует до обновления страницы.</p>
+<nav><button id="accept" class="primary">Разрешить</button><button id="decline">Без аналитики</button></nav>
+</aside>
+<details><summary>Проверить события визита</summary><aside><header><b>Локальный журнал визита</b><span id="path"></span></header>
+<p id="stats"></p><table><thead><tr><th>№</th><th>Действие</th><th>Путь</th><th>Цель 1</th><th>Цель 2</th></tr></thead><tbody id="log"></tbody></table>
+<p><small id="status">Локальная проверка. Внешние счётчики отключены.</small></p>
+<button onclick="location.href=base">Новый визит</button></aside></details>
+<footer><p>На занятии</p><section>
+<article><b>01 · Форма</b><p>Подготовим глину и научимся центрировать её на круге.</p></article>
+<article><b>02 · Детали</b><p>Вытянем стенки чашки, выровняем край и добавим ручку.</p></article>
+<article><b>03 · Цвет</b><p>Выберем покрытие и обсудим, как меняется глазурь в печи.</p></article>
+</section></footer>
+<script src="../analytics.js"></script>
+<script>
+const base = location.pathname.replace(/(?:thanks(?:-old)?\/?|index\.html)$/,'')
+const localPath = () => '/' + location.pathname.slice(base.length)
+const consent = document.getElementById('consent')
+const statusText = document.getElementById('status')
+consent.hidden = !configActive
+document.getElementById('accept').onclick=()=>{
+  consent.hidden=true
+  enableAnalytics()
+  statusText.textContent='Разрешена отправка событий в настроенные системы.'
+}
+document.getElementById('decline').onclick=()=>{consent.hidden=true}
+
+let hits=[],slot='11:00'
+function record(action){
+ const path=localPath()
+ track(action)
+ const prev=hits.at(-1)||{}
+ const confirm=action==='Просмотр' && /^\/thanks\/?$/.test(path)
+ const click=action==='training_cta_click'
+ hits.push({action,path,g1:Number(prev.g1||confirm),g2:Number(prev.g2||click)})
+ const last=hits.at(-1)
+ document.querySelector('#path').textContent=path+location.search
+ document.querySelector('#stats').textContent='Цель 1 · Подтверждение — '+last.g1+'　 /　 Цель 2 · Клик — '+last.g2+'　 /　 Кликов — '+hits.filter(x=>x.action==='training_cta_click').length
+ document.querySelector('#log').replaceChildren()
+ hits.forEach((h,i)=>{
+  const row=document.querySelector('#log').insertRow()
+  for(let val of [i+1,h.action,h.path,h.g1,h.g2])row.insertCell().textContent=val
+ })
+}
+function go(path){history.pushState(null,'',base+path.slice(1));render()}
+function render(){
+ let path=localPath()
+ document.title = path.startsWith("/thanks") ? (path==="/thanks-old" ? "Архив" : "Подтверждение записи") : "Форма · мастерская"
+ page.innerHTML=/^\/thanks\/?$/.test(path)?
+ '<b>Подтверждение · /thanks</b><h1>Заявка принята</h1><p>Учебный сценарий завершён. Бронирование не создаётся.</p><button onclick="go(\'/\')">На главную</button>':
+ path==='/thanks-old'?'<h1>Архив занятий</h1><button id="info" onclick="record(\'Архив\')">Подробнее</button>':
+ '<b>Мастер-класс　/　90 минут</b><h1>Первая чашка<br>на гончарном круге</h1><p>Глина, инструменты и обжиг включены в занятие.</p><nav><select aria-label="Время"><option>11:00</option><option>16:00</option></select><button class="primary" id="cta">Записаться</button><button id="send" hidden>Подтвердить</button></nav>'
+ const cta=document.querySelector('#cta')
+ if(cta)cta.onclick=()=>{record('training_cta_click');slot=page.querySelector('select').value;send.hidden=false;send.textContent='Подтвердить на '+slot;send.onclick=()=>go('/thanks/')}
+ if(cta) page.querySelector('select').onchange=()=>{send.hidden=true}
+ record('Просмотр')
+}
+onpopstate=render;render()
+</script></html>
