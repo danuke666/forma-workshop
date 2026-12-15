@@ -1,8 +1,8 @@
 // В открытом коде хранятся только публичные параметры трекеров.
 const trackers = {
   yandex: 115109254,
-  matomoBase: '',
-  matomoSite: 0,
+  matomoBase: 'https://forma-danuke666.matomo.cloud/',
+  matomoSite: 1,
   webMetrics: 'dcabd80b-4d0e-4d4e-9093-fc202d07abcc'
 }
 const configActive = Boolean(trackers.yandex || trackers.webMetrics ||
@@ -33,7 +33,7 @@ function enableAnalytics() {
     window._paq = window._paq || []
     _paq.push(['setTrackerUrl', base+'matomo.php'])
     _paq.push(['setSiteId', String(trackers.matomoSite)])
-    loadTracker(base+'matomo.js')
+    loadTracker('https://cdn.matomo.cloud/forma-danuke666.matomo.cloud/matomo.js')
   }
   if (trackers.webMetrics) {
     loadTracker('https://app.web-metrics.ru/em.js',
