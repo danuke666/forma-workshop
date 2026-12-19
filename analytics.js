@@ -78,5 +78,8 @@ function track(action) {
   } else if (action === 'training_cta_click') {
     if (trackers.yandex) ym(trackers.yandex,'reachGoal',action)
     if (window._paq) _paq.push(['trackEvent','Workshop',action])
+    if (trackers.webMetrics && typeof window.umami?.track === 'function') {
+      window.umami.track(action)
+    }
   }
 }
